@@ -1,0 +1,98 @@
+
+import torch
+import torch.nn as nn
+
+def train(model, num_epochs, train_dataloader, val_dataloader):
+
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+
+    model.to(device)
+
+    loss_fn = nn.CrossEntropyLoss()
+    optimizer = torch.optim.Adam(params=model.parameters(), lr=0.0001)
+
+    epochs = num_epochs
+
+    train_acc = []
+    val_acc = []
+    train_loss = []
+    val_loss = []
+
+    for epoch in range(epochs):
+
+        # Training
+        model.train()
+
+        train_correct = 0
+        train_total = 0
+        train_loss_total = 0
+
+        for X, y in train_dataloader:
+
+            X = X.to(device)
+            y = y.to(device)
+
+            y_preds = model(X)
+            loss = loss_fn(y_preds, y)
+
+            optimizer.zero_grad()
+            loss.backward()
+            optimizer.step()
+
+            # Track loss
+            train_loss_total += loss.item() * y.size(0)
+
+            # Track accuracy
+            predicted_classes = y_preds.argmax(dim=1)
+
+            train_correct += (predicted_classes == y).sum().item()
+            train_total += y.size(0)
+
+        # Calculate epoch metrics
+        epoch_train_acc = train_correct / train_total * 100
+        epoch_train_loss = train_loss_total / train_total
+
+        train_acc.append(epoch_train_acc)
+        train_loss.append(epoch_train_loss)
+
+        # Validation
+        model.eval()
+
+        val_correct = 0
+        val_total = 0
+        val_loss_total = 0
+
+        with torch.inference_mode():
+
+            for X, y in val_dataloader:
+
+                X, y = X.to(device), y.to(device)
+
+                y_preds = model(X)
+                vloss = loss_fn(y_preds, y)
+
+                # Track loss
+                val_loss_total += vloss.item() * y.size(0)
+
+                # Track accuracy
+                predicted_classes = y_preds.argmax(dim=1)
+
+                val_correct += (predicted_classes == y).sum().item()
+                val_total += y.size(0)
+
+        # Calculate validation metrics
+        epoch_val_acc = val_correct / val_total * 100
+        epoch_val_loss = val_loss_total / val_total
+
+        val_acc.append(epoch_val_acc)
+        val_loss.append(epoch_val_loss)
+
+        print(
+            f"Epoch: {epoch + 1}/{epochs} | "
+            f"Train Accuracy: {epoch_train_acc:.2f}% | "
+            f"Train Loss: {epoch_train_loss:.4f} | "
+            f"Val Accuracy: {epoch_val_acc:.2f}% | "
+            f"Val Loss: {epoch_val_loss:.4f}"
+        )
+
+    return train_loss, train_acc, val_loss, val_acc
