@@ -56,9 +56,9 @@ def plot_loss_curve(train_loss:[], train_acc:[], val_loss:[], val_acc:[], epochs
 
     plt.tight_layout()
     PATH = Path(folder) / "loss_curves.png"
+
     plt.savefig(PATH, dpi=300, bbox_inches="tight")
     plt.show()
-
 
 def confusionMatrix(model, test_dataloader, class_names:[]): 
     """

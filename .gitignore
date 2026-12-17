@@ -1,0 +1,6 @@
+Data/
+torchGPU/
+.ipynb-checkpoints/
+_pycache/
+*.pth
+*.pth*.ckpt

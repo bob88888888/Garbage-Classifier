@@ -2,7 +2,7 @@
 import torch
 import torch.nn as nn
 
-def train(model, num_epochs, loss_fn, optimizer, train_dataloader, val_dataloader):
+def train(model, num_epochs, loss_fn, optimizer, train_dataloader, val_dataloader, scheduler):
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
@@ -83,6 +83,9 @@ def train(model, num_epochs, loss_fn, optimizer, train_dataloader, val_dataloade
 
         val_acc.append(epoch_val_acc)
         val_loss.append(epoch_val_loss)
+
+        if scheduler is not None:
+            scheduler.step(epoch_val_loss)
 
         print(
             f"Epoch: {epoch + 1}/{epochs} | "
