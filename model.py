@@ -1,0 +1,12 @@
+from torch import nn
+from torchvision import models
+
+def mobilenet_v2_model(pretrained=False):
+
+    weights = models.MobileNet_V2_Weights.DEFAULT if pretrained else None
+
+    model = models.mobilenet_v2(weights=weights)
+
+    model.classifier[1] = nn.Linear(1280, 6)
+
+    return model
