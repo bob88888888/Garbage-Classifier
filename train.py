@@ -2,14 +2,14 @@
 import torch
 import torch.nn as nn
 
-def train(model, num_epochs, loss_fn, optimizer, train_dataloader, val_dataloader, scheduler):
+def train(model, num_epochs, loss_fn, optimizer, train_dataloader, val_dataloader, scheduler=None):
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
     model.to(device)
 
     epochs = num_epochs
-
+        
     train_acc = []
     val_acc = []
     train_loss = []
@@ -19,6 +19,11 @@ def train(model, num_epochs, loss_fn, optimizer, train_dataloader, val_dataloade
 
         # Training
         model.train()
+
+        for module in model.modules():
+            if isinstance(module, nn.BatchNorm2d):
+                if all(not p.requires_grad for p in module.parameters()):
+                    module.eval()
 
         train_correct = 0
         train_total = 0
@@ -80,6 +85,9 @@ def train(model, num_epochs, loss_fn, optimizer, train_dataloader, val_dataloade
         # Calculate validation metrics
         epoch_val_acc = val_correct / val_total * 100
         epoch_val_loss = val_loss_total / val_total
+
+        if scheduler is not None:
+            scheduler.step(epoch_val_loss)
 
         val_acc.append(epoch_val_acc)
         val_loss.append(epoch_val_loss)
