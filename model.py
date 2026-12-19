@@ -10,3 +10,19 @@ def mobilenet_v2_model(pretrained=False):
     model.classifier[1] = nn.Linear(1280, 6)
 
     return model
+
+def efficientnet_b0_model(pretrained=False):
+
+    weights = (
+        models.EfficientNet_B0_Weights.DEFAULT
+        if pretrained else None
+    )
+
+    model = models.efficientnet_b0(weights=weights)
+
+    model.classifier[1] = nn.Linear(
+        in_features=model.classifier[1].in_features,
+        out_features=6
+    )
+
+    return model
