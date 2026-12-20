@@ -26,3 +26,19 @@ def efficientnet_b0_model(pretrained=False):
     )
 
     return model
+
+def efficientnet_b7_model(pretrained=False):
+
+    weights = (
+        models.EfficientNet_B7_Weights.DEFAULT
+        if pretrained else None
+    )
+
+    model = models.efficientnet_b7(weights=weights)
+
+    model.classifier[1] = nn.Linear(
+        in_features=model.classifier[1].in_features,
+        out_features=6
+    )
+
+    return model

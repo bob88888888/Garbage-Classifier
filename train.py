@@ -22,8 +22,8 @@ def train(model, num_epochs, loss_fn, optimizer, train_dataloader, val_dataloade
 
         for module in model.modules():
             if isinstance(module, nn.BatchNorm2d):
-                if all(not p.requires_grad for p in module.parameters()):
-                    module.eval()
+                #if all(not p.requires_grad for p in module.parameters()):
+                module.eval()
 
         train_correct = 0
         train_total = 0
