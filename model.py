@@ -42,3 +42,18 @@ def efficientnet_b7_model(pretrained=False):
     )
 
     return model
+
+def vit_b16_model(pretrained=False):
+
+    weights = (
+        models.ViT_B_16_Weights.DEFAULT
+        if pretrained else None
+    )
+
+    model = models.vit_b_16(weights=weights)
+
+    model.heads.head = nn.Linear(
+        model.heads.head.in_features, 6
+    )
+
+    return model
